@@ -1,8 +1,24 @@
-# Import HTML
+# Import HTML（evo-import-html）
+
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](modules/importhtml/importhtml.install_base.tpl)
+[![Evolution CMS JP](https://img.shields.io/badge/Evolution%20CMS%20JP-1.3-green)](https://github.com/modxcms-jp/evolution-jp)
+[![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)](https://www.php.net/)
+[![License](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
 Evolution CMS JP Edition 用の、HTML ファイルで作られたサイトを文書としてまとめて取り込むモジュールです。
 
 もとは本体の管理画面の「ツール → インポート」（HTMLからサイトをインポート）でした。本体から外し、使い続けたいサイトのためにモジュールとして独立させています。
+
+**できること**
+
+- ディレクトリごと置いた HTML ファイルを、文書ツリーの構造を保ったまま文書として取り込む
+- `<title>`・`<meta name="description">`・ファイル名から、文書名・説明・エイリアスを設定する
+- 取り込んだページどうしのリンクを `[~id~]` に置き換える
+- UTF-8・Shift_JIS・EUC-JP の文字コードを自動で判別する
+
+**対応環境：** Evolution CMS JP Edition 1.3.0 以降 / PHP 7.4 以降
+
+[ダウンロード（ZIP）](https://github.com/modxcms-jp/evo-import-html/releases/latest) · [インストール](#インストール) · [使い方](#使い方) · [変更履歴](#変更履歴)
 
 ## 本体から外した理由
 
@@ -11,21 +27,52 @@ Evolution CMS JP Edition 用の、HTML ファイルで作られたサイトを�
 - **ほかの方法でもできる**: 今は生成 AI に既存の HTML を渡せば、ページごとの文書名・本文を取り出したり、取り込み用の処理を書かせたりすることが簡単にできます
 - **配布物を小さく保つ**: 使わないサイトにまで同梱しない
 
-## 動作環境
+## インストール
 
-- Evolution CMS JP Edition 1.3.0 以降
-- PHP 7.4 以降
+### ダウンロード
 
-## 入れ方
+[Releases](https://github.com/modxcms-jp/evo-import-html/releases/latest) から、最新版の zip をダウンロードして展開します。展開すると、次のファイルが入っています。
 
-1. `modules/importhtml/` を、サイトの `assets/modules/importhtml/` に置く
-2. 次のどちらかでモジュールを作る
-   - 置いたあとでインストーラー（アップデート）を流し、オプションで「Import HTML」を選ぶ
-   - 管理画面の「エレメント → モジュール」で新しいモジュールを作り、名前を `Import HTML` にして、モジュールのコードに次の 1 行を貼る
+```
+evo-import-html-x.x.x/
+├── modules/importhtml/   … モジュール本体（サイトの assets/modules/ に配置するフォルダ）
+├── README.md
+└── LICENSE
+```
 
-     ```php
-     return include MODX_BASE_PATH . 'assets/modules/importhtml/bootstrap.php';
-     ```
+Releases のページにある「Source code (zip)」も同じ内容です。
+
+### ファイルを配置する
+
+展開したフォルダの中にある `modules/importhtml/` フォルダを、FTP などでサイトの `assets/modules/` に配置します。配置後のパスは `assets/modules/importhtml/bootstrap.php` のようになります。
+
+### モジュールを登録する
+
+次のどちらかの方法でモジュールを登録します。
+
+#### インストーラーで登録する
+
+ファイルを配置したあとでインストーラー（アップデート）を実行し、オプションで「Import HTML」を選びます。
+
+#### 管理画面で登録する
+
+1. 管理画面の「エレメント → モジュール」で、新しいモジュールを作成します。
+2. 「モジュール名」に `Import HTML` と入力します。
+3. 「モジュールコード」に、以下のコードを貼り付けます。
+
+    ```php
+    return include MODX_BASE_PATH . 'assets/modules/importhtml/bootstrap.php';
+    ```
+
+4. 保存します。
+
+### アップデート
+
+新しいバージョンの zip をダウンロードして展開し、`modules/importhtml/` フォルダの中身でサイトの `assets/modules/importhtml/` を上書きします。モジュールの登録はそのままで構いません。
+
+### アンインストール
+
+管理画面でモジュール「Import HTML」を削除し、サイトの `assets/modules/importhtml/` フォルダを削除します。取り込み済みの文書には影響しません。
 
 ## 使える人
 
@@ -42,7 +89,10 @@ Evolution CMS JP Edition 用の、HTML ファイルで作られたサイトを�
 2. モジュールを開き、左のツリーで取り込み先の親の文書をクリックする（既定はサイトの最上位）
 3. 取り込む範囲（`<body>` の内側だけか、HTML ファイルまるごとか）と、リンクの変換をするかを選び、「インポート開始」を押す
 
-取り込みの決まり:
+> [!WARNING]
+> 「文書ツリーを空にする」は、ごみ箱を通さずにすべての文書を削除し、文書の ID を振り直します。元に戻せないため、実行前に必ずデータベースのバックアップを取ってください。
+
+### 取り込みの決まり
 
 - ファイル名（拡張子を除く）がエイリアス、`<title>` が文書名、`<meta name="description">` が説明になる
 - 対象は `.html`・`.htm`・`.shtml`。文字コードは UTF-8・Shift_JIS・EUC-JP を自動で判別する
@@ -51,6 +101,24 @@ Evolution CMS JP Edition 用の、HTML ファイルで作られたサイトを�
 - 本文の中の `[*content*]` は、自分自身を呼んで循環しないよう `[ *content* ]` に崩す
 - 「リンクの変換」では、取り込んだページどうしのリンク（相対・絶対とも）を `[~id~]` に置き換える。外部へのリンクはそのまま
 - 「文書ツリーを空にする」（管理者だけ。最上位へ取り込むときだけ選べる）では、ルートの `index.html` をサイトの開始ページにする
+
+## 開発者向け情報
+
+### ファイル構成
+
+| ファイル | 役割 |
+|---|---|
+| `modules/importhtml/importhtml.install_base.tpl` | インストーラー用のモジュール定義（バージョンもここに書く） |
+| `modules/importhtml/bootstrap.php` | モジュールの入口。ログインを確かめ、画面の HTML を返す |
+| `modules/importhtml/classes/ImportHtml.php` | フォーム・取り込み・リンクの変換の本体 |
+| `modules/importhtml/lang/*.inc.php` | 画面の文言（日本語・英語） |
+
+### リリース
+
+1. `importhtml.install_base.tpl` の `@version`、README のバッジと変更履歴を更新する
+2. `vX.Y.Z` のタグを付けて push し、GitHub の Releases でリリースを作る
+
+`.gitattributes` で `export-ignore` を指定したファイル（`.editorconfig` など）は、「Source code (zip)」に含まれません。
 
 ## 変更履歴
 
