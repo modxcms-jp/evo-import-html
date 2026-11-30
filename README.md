@@ -1,6 +1,6 @@
 # Import HTML（evo-import-html）
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue)](modules/importhtml/importhtml.install_base.tpl)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](assets/modules/importhtml/importhtml.install_base.tpl)
 [![Evolution CMS JP](https://img.shields.io/badge/Evolution%20CMS%20JP-1.3-green)](https://github.com/modxcms-jp/evolution-jp)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
@@ -31,11 +31,11 @@ Evolution CMS JP Edition 用の、HTML ファイルで作られたサイトを�
 
 ### ダウンロード
 
-[Releases](https://github.com/modxcms-jp/evo-import-html/releases/latest) から、最新版の zip をダウンロードして展開します。展開すると、次のファイルが入っています。
+[Releases](https://github.com/modxcms-jp/evo-import-html/releases/latest) から、最新版の `evo-import-html-x.x.x.zip` をダウンロードして展開します。展開すると、次のファイルが入っています。
 
 ```
 evo-import-html-x.x.x/
-├── modules/importhtml/   … モジュール本体（サイトの assets/modules/ に配置するフォルダ）
+├── assets/modules/importhtml/   … モジュール本体（サイトに配置するフォルダ）
 ├── README.md
 └── LICENSE
 ```
@@ -44,7 +44,7 @@ Releases のページにある「Source code (zip)」も同じ内容です。
 
 ### ファイルを配置する
 
-展開したフォルダの中にある `modules/importhtml/` フォルダを、FTP などでサイトの `assets/modules/` に配置します。配置後のパスは `assets/modules/importhtml/bootstrap.php` のようになります。
+展開したフォルダの中にある `assets/modules/importhtml/` フォルダを、FTP などでサイトの `assets/modules/` に配置します。配置後のパスは `assets/modules/importhtml/bootstrap.php` のようになります。
 
 ### モジュールを登録する
 
@@ -68,7 +68,7 @@ Releases のページにある「Source code (zip)」も同じ内容です。
 
 ### アップデート
 
-新しいバージョンの zip をダウンロードして展開し、`modules/importhtml/` フォルダの中身でサイトの `assets/modules/importhtml/` を上書きします。モジュールの登録はそのままで構いません。
+新しいバージョンの zip をダウンロードして展開し、`assets/modules/importhtml/` フォルダをサイトのものに上書きします。モジュールの登録はそのままで構いません。
 
 ### アンインストール
 
@@ -110,17 +110,34 @@ Releases のページにある「Source code (zip)」も同じ内容です。
 
 | ファイル | 役割 |
 |---|---|
-| `modules/importhtml/importhtml.install_base.tpl` | インストーラー用のモジュール定義（バージョン情報を含む） |
-| `modules/importhtml/bootstrap.php` | モジュールのエントリーポイント。ログイン状態を確認し、画面の HTML を返す |
-| `modules/importhtml/classes/ImportHtml.php` | フォーム・取り込み・リンクの変換の本体 |
-| `modules/importhtml/lang/*.inc.php` | 画面の表示文言（日本語・英語） |
+| `assets/modules/importhtml/importhtml.install_base.tpl` | インストーラー用のモジュール定義（バージョン情報を含む） |
+| `assets/modules/importhtml/bootstrap.php` | モジュールのエントリーポイント。ログイン状態を確認し、画面の HTML を返す |
+| `assets/modules/importhtml/classes/ImportHtml.php` | フォーム・取り込み・リンクの変換の本体 |
+| `assets/modules/importhtml/lang/*.inc.php` | 画面の表示文言（日本語・英語） |
 
 ### リリース
 
-1. `importhtml.install_base.tpl` の `@version`、README のバッジと変更履歴を更新する
-2. `vX.Y.Z` のタグを付けて push し、GitHub の Releases でリリースを作る
+1. `assets/modules/importhtml/importhtml.install_base.tpl` の `@version`、README のバッジと変更履歴を更新し、main にマージする
+2. main でタグを付けて push する
 
-`.gitattributes` で `export-ignore` を指定したファイル（`.editorconfig` など）は、「Source code (zip)」に含まれません。
+    ```bash
+    git tag v1.0.0
+    git push origin v1.0.0
+    ```
+
+3. 配布用の zip を作る
+
+    ```bash
+    git archive --format=zip --prefix=evo-import-html-1.0.0/ -o evo-import-html-1.0.0.zip v1.0.0
+    ```
+
+4. GitHub の Releases でタグからリリースを作り、zip を添付する
+
+    ```bash
+    gh release create v1.0.0 evo-import-html-1.0.0.zip --title v1.0.0 --notes-file <リリースノート>
+    ```
+
+`.gitattributes` で `export-ignore` を指定したファイル（`.editorconfig` など）は、zip にも「Source code (zip)」にも含まれません。
 
 ## 変更履歴
 
